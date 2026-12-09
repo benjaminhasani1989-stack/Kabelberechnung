@@ -19,10 +19,10 @@ def home():
 
     <p>B1 = {wsQB['B1'].value}</p>
 
-    <br>
+    <hr>
 
     <a href="/analyse">
-        Arbeitsblätter analysieren
+        Analyse Berechnung
     </a>
 
     <br><br>
@@ -43,23 +43,47 @@ def analyse():
         keep_vba=True
     )
 
+    ws = wb["Berechnung"]
+
     result = """
-    <h1>Analyse der Excel-Datei</h1>
+    <html>
+    <head>
+        <title>Analyse Berechnung</title>
+    </head>
+    <body>
 
-    <h2>Arbeitsblätter</h2>
+    <h1>Analyse Blatt "Berechnung"</h1>
 
-    <ul>
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Zelle</th>
+            <th>Inhalt</th>
+        </tr>
     """
 
-    for sheet in wb.sheetnames:
-        result += f"<li>{sheet}</li>"
+    for row in range(1, 40):
+        for col in range(1, 15):
+
+            cell = ws.cell(row=row, column=col)
+
+            if cell.value not in [None, ""]:
+
+                result += f"""
+                    <tr>
+                        <td>{cell.coordinate}</td>
+                        <td>{cell.value}</td>
+                    </tr>
+                """
 
     result += """
-    </ul>
+    </table>
 
-    <br>
+    <br><br>
 
     <a href="/">Zurück</a>
+
+    </body>
+    </html>
     """
 
     return result
