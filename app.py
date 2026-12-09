@@ -2,6 +2,8 @@ from flask import Flask
 from openpyxl import load_workbook
 
 app = Flask(__name__)
+
+
 @app.route("/")
 def home():
 
@@ -17,12 +19,50 @@ def home():
 
     <p>B1 = {wsQB['B1'].value}</p>
 
+    <br>
+
+    <a href="/analyse">
+        Arbeitsblätter analysieren
+    </a>
+
+    <br><br>
+
     <form action="/kabelliste">
         <button type="submit">
             Kabelliste aktualisieren
         </button>
     </form>
     """
+
+
+@app.route("/analyse")
+def analyse():
+
+    wb = load_workbook(
+        "Querschnittsberechnung_NN.xlsm",
+        keep_vba=True
+    )
+
+    result = """
+    <h1>Analyse der Excel-Datei</h1>
+
+    <h2>Arbeitsblätter</h2>
+
+    <ul>
+    """
+
+    for sheet in wb.sheetnames:
+        result += f"<li>{sheet}</li>"
+
+    result += """
+    </ul>
+
+    <br>
+
+    <a href="/">Zurück</a>
+    """
+
+    return result
 
 
 @app.route("/kabelliste")
@@ -72,8 +112,6 @@ def kabelliste():
     for ziel, wert in mapping.items():
         wsZ[ziel] = wert
 
-    # Entspricht VBA:
-    # wsZ.Range("R4").FormulaR1C1 = "=RC[11]*RC[1]"
     try:
         q = float(wsZ["Q4"].value or 0)
         s = float(wsZ["S4"].value or 0)
@@ -92,25 +130,11 @@ def kabelliste():
     <p>C4 = {wsZ['C4'].value}</p>
     <p>D4 = {wsZ['D4'].value}</p>
 
+    <br>
+
     <a href="/">Zurück</a>
     """
-@app.route("/analyse")
-def analyse():
-
-    wb = load_workbook(
-        "Querschnittsberechnung_NN.xlsm",
-        keep_vba=True
-    )
-
-    result = "<h1>Arbeitsblätter</h1><ul>"
-
-    for sheet in wb.sheetnames:
-        result += f"<li>{sheet}</li>"
-
-    result += "</ul>"
-
-    return result
 
 
 if __name__ == "__main__":
-    app.run()
+    app.run(host="0.0.0.0", port=10000)
