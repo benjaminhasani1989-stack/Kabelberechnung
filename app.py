@@ -2,22 +2,6 @@ from flask import Flask
 from openpyxl import load_workbook
 
 app = Flask(__name__)
-@app.route("/analyse")
-def analyse():
-
-    wb = load_workbook(
-        "Querschnittsberechnung_NN.xlsm",
-        keep_vba=True
-    )
-
-    result = "<h1>Arbeitsblätter</h1><ul>"
-
-    for sheet in wb.sheetnames:
-        result += f"<li>{sheet}</li>"
-
-    result += "</ul>"
-
-    return result
 @app.route("/")
 def home():
 
@@ -114,3 +98,19 @@ def kabelliste():
 
 if __name__ == "__main__":
     app.run()
+@app.route("/analyse")
+def analyse():
+
+    wb = load_workbook(
+        "Querschnittsberechnung_NN.xlsm",
+        keep_vba=True
+    )
+
+    result = "<h1>Arbeitsblätter</h1><ul>"
+
+    for sheet in wb.sheetnames:
+        result += f"<li>{sheet}</li>"
+
+    result += "</ul>"
+
+    return result
