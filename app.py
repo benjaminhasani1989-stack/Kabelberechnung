@@ -8,16 +8,17 @@ app = Flask(__name__)
 def home():
 
     return """
-    <h1>Kabelberechnung Analyse</h1>
+    <h1>Querschnittsberechnung Analyse</h1>
 
     <ul>
-        <li><a href='/analyse'>Formelanalyse Berechnung</a></li>
+        <li><a href="/berechnung">Formeln Berechnung</a></li>
+        <li><a href="/daten">Formeln Daten</a></li>
     </ul>
     """
 
 
-@app.route("/analyse")
-def analyse():
+@app.route("/berechnung")
+def berechnung():
 
     wb = load_workbook(
         "Querschnittsberechnung_NN.xlsm",
@@ -27,39 +28,67 @@ def analyse():
     ws = wb["Berechnung"]
 
     html = """
-    <html>
-    <body>
+    <h1>Formeln Blatt Berechnung</h1>
 
-    <h1>Alle Formeln im Blatt Berechnung</h1>
-
-    <table border='1' cellpadding='5'>
-        <tr>
-            <th>Zelle</th>
-            <th>Formel</th>
-        </tr>
+    <table border="1">
+    <tr>
+        <th>Zelle</th>
+        <th>Formel</th>
+    </tr>
     """
 
     for row in ws.iter_rows():
 
         for cell in row:
 
-            if isinstance(cell.value, str):
+            if isinstance(cell.value, str) and cell.value.startswith("="):
 
-                if cell.value.startswith("="):
+                html += f"""
+                <tr>
+                    <td>{cell.coordinate}</td>
+                    <td>{cell.value}</td>
+                </tr>
+                """
 
-                    html += f"""
-                    <tr>
-                        <td>{cell.coordinate}</td>
-                        <td>{cell.value}</td>
-                    </tr>
-                    """
+    html += "</table>"
 
-    html += """
-    </table>
+    return html
 
-    </body>
-    </html>
+
+@app.route("/daten")
+def daten():
+
+    wb = load_workbook(
+        "Querschnittsberechnung_NN.xlsm",
+        keep_vba=True
+    )
+
+    ws = wb["Daten"]
+
+    html = """
+    <h1>Formeln Blatt Daten</h1>
+
+    <table border="1">
+    <tr>
+        <th>Zelle</th>
+        <th>Formel</th>
+    </tr>
     """
+
+    for row in ws.iter_rows():
+
+        for cell in row:
+
+            if isinstance(cell.value, str) and cell.value.startswith("="):
+
+                html += f"""
+                <tr>
+                    <td>{cell.coordinate}</td>
+                    <td>{cell.value}</td>
+                </tr>
+                """
+
+    html += "</table>"
 
     return html
 
