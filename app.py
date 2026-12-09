@@ -94,10 +94,6 @@ def kabelliste():
 
     <a href="/">Zurück</a>
     """
-
-
-if __name__ == "__main__":
-    app.run()
 @app.route("/analyse")
 def analyse():
 
@@ -114,3 +110,7 @@ def analyse():
     result += "</ul>"
 
     return result
+
+
+if __name__ == "__main__":
+    app.run()
